@@ -135,8 +135,14 @@ My World profile and rewards) or your money entries as a CSV for a spreadsheet. 
 browser the file downloads; in the Android app it opens the share sheet so you can send
 it to Files, Drive, or anywhere else. The file names the account it came from and lists
 any table the database did not have yet. No server is involved: the browser reads your
-own rows and writes the file. Restoring from a backup is the next step. The file shape
-and the CSV rules live in `lib/backup.ts`, with tests.
+own rows and writes the file. **Restore from a backup** on the same tab reads such a file
+back in: records are upserted by id, parents before children, so restoring twice changes
+nothing and nothing is ever deleted. A record that clashes on a real-world key (the same
+journal day, the same habit on a date) is merged onto the existing one. Rewards are not
+copied; the triggers award them again from the restored checks, tasks, and savings. A file
+from another account can be adopted after an explicit tick; its records then get fresh ids
+so they can never collide with the other account's. The file shape, the CSV
+rules, and the restore plan live in `lib/backup.ts` and `lib/restore.ts`, with tests.
 
 ### Recurring entries and tasks
 

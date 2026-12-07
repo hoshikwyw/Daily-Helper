@@ -6,6 +6,7 @@ import { exportAll, exportMoney } from "@/lib/api/backup";
 import { backupFilename, moneyCsv, summarizeBackup, TABLE_LABELS } from "@/lib/backup";
 import { saveTextFile } from "@/lib/save-file";
 import { FieldLabel } from "@/components/ui/label";
+import { RestoreCard } from "./restore-card";
 
 // Written for the person using the app. Exports are files they keep; nothing
 // here changes what is stored.
@@ -102,7 +103,7 @@ export function DataTab() {
               <p className="text-sm text-slate-400 mb-3">
                 One file with your tasks, projects, journal, money entries, categories, budgets, repeating
                 rules, habits and their checks, savings goals, and My World profile and rewards. Readable by
-                any text editor; a future version of the app can restore from it.
+                any text editor, and the card below restores from it.
               </p>
               <Button variant="primary" onClick={handleExportAll} isLoading={busy === "json"} disabled={busy !== null}>
                 Export everything
@@ -129,6 +130,8 @@ export function DataTab() {
           </div>
         </CardContent>
       </Card>
+
+      <RestoreCard />
     </div>
   );
 }
