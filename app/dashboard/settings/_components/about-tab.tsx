@@ -26,8 +26,8 @@ const FAQ = [
     a: "Settings → Profile → Account. If you have forgotten it, use \"Forgot password?\" on the sign-in screen and a reset link is emailed to you.",
   },
   {
-    q: "Can I get a copy of my money data?",
-    a: "On the Money page, \"Save image\" turns the day, month, or year you are looking at into a picture you can keep or send.",
+    q: "Can I get a copy of my data?",
+    a: "Settings → Data exports everything as one backup file, or your money entries as a spreadsheet. On the Money page, \"Save image\" turns the day, month, or year you are looking at into a picture you can keep or send.",
   },
 ];
 

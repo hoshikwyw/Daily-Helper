@@ -13,6 +13,7 @@ import { AppearanceTab } from "./_components/appearance-tab";
 import { NotificationsTab } from "./_components/notifications-tab";
 import { AboutTab } from "./_components/about-tab";
 import { UsersTab } from "./_components/users-tab";
+import { DataTab } from "./_components/data-tab";
 
 export default function SettingsPage() {
   const { settings, save, loaded } = useSettings();
@@ -49,6 +50,7 @@ export default function SettingsPage() {
               <Tab value="profile">Profile</Tab>
               <Tab value="appearance">Appearance</Tab>
               <Tab value="notifications">Notifications</Tab>
+              <Tab value="data">Data</Tab>
               {isAdmin && <Tab value="users">Users</Tab>}
               <Tab value="about">About</Tab>
             </TabList>
@@ -62,6 +64,9 @@ export default function SettingsPage() {
               </TabPanel>
               <TabPanel value="notifications">
                 <NotificationsTab settings={settings} onSave={patch} />
+              </TabPanel>
+              <TabPanel value="data">
+                <DataTab />
               </TabPanel>
               {isAdmin && (
                 <TabPanel value="users">

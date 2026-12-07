@@ -276,8 +276,7 @@ export default function ExpensesPage() {
     // A single category is spending only: lead with what was spent and leave
     // the income/expense split out rather than showing a month "in the red".
     const slug = (text: string) => text.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
-    try {
-      await exportExpenseImage(
+    const outcome = await exportExpenseImage(
         {
           periodLabel,
           title,
@@ -293,10 +292,8 @@ export default function ExpensesPage() {
         },
         `kayv-money-${periodLabel.toLowerCase()}-${slug(title)}${focus ? `-${slug(focus)}` : ""}.png`
       );
-      toast({ title: "Image ready 🎁", variant: "success" });
-    } catch {
-      toast({ title: "Couldn't export image", variant: "danger" });
-    }
+    if (outcome === "saved") toast({ title: "Image ready 🎁", variant: "success" });
+    if (outcome === "failed") toast({ title: "Couldn't export image", variant: "danger" });
   }
 
   // ── Derived data ──

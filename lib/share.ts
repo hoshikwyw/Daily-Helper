@@ -33,7 +33,7 @@ export async function shareText(title: string, text: string): Promise<ShareOutco
 
 // The Web Share API rejects with AbortError; the Capacitor plugin with a
 // message containing "cancel" (Android: "Share canceled", iOS: "Share cancelled").
-function isDismissal(err: unknown): boolean {
+export function isDismissal(err: unknown): boolean {
   if (err instanceof DOMException) return err.name === "AbortError";
   const message = err instanceof Error ? err.message : String(err);
   return /cancel/i.test(message);

@@ -127,6 +127,17 @@ before, goal or not. The maths lives in `lib/savings-goals.ts`, with tests.
 
 Existing projects need `supabase/migrations/010_savings_goals.sql` applied once.
 
+### Export and backup
+
+**Settings → Data** exports everything you own as one JSON file (tasks, projects,
+journal, money, categories, budgets, repeating rules, habits and checks, savings goals,
+My World profile and rewards) or your money entries as a CSV for a spreadsheet. In the
+browser the file downloads; in the Android app it opens the share sheet so you can send
+it to Files, Drive, or anywhere else. The file names the account it came from and lists
+any table the database did not have yet. No server is involved: the browser reads your
+own rows and writes the file. Restoring from a backup is the next step. The file shape
+and the CSV rules live in `lib/backup.ts`, with tests.
+
 ### Recurring entries and tasks
 
 Any money entry or task can repeat daily, on weekdays, weekly, monthly, yearly,
