@@ -127,6 +127,18 @@ before, goal or not. The maths lives in `lib/savings-goals.ts`, with tests.
 
 Existing projects need `supabase/migrations/010_savings_goals.sql` applied once.
 
+### Reminders
+
+**Settings → Notifications** switches on up to three phone reminders: a morning nudge, an
+evening one for the journal and habits, and a Sunday review prompt, each at a time you
+pick. They are local notifications scheduled on the device through Capacitor, re-applied
+from the saved settings every time the app starts, and tapping one opens the matching
+page. They are inexact on purpose, so Android never sends you to a system settings screen
+to allow exact alarms; a reminder may arrive a little late while the phone is dozing.
+Changes save as you make them and the phone is updated a moment later. In a browser the
+choices are saved and take effect the next time the phone app opens. The rules live in `lib/reminders.ts`, with
+tests; the device calls in `lib/notifications.ts`.
+
 ### Quick add
 
 The round **+** button on every page adds a task (title, Today / Tomorrow / no date,
@@ -331,7 +343,7 @@ All of this lives behind [`lib/api/auth.ts`](lib/api/auth.ts) — the auth scree
 
 Display name, timezone, reminder toggles, and compact mode are stored in **localStorage**, per device — there is no `user_settings` table. The theme is persisted separately by the UI library's `ThemeProvider`.
 
-The display name drives the Today page greeting. Timezone, compact mode, and the reminder toggles are **saved but not yet acted on** — the app formats dates in the device's local timezone, and browser notifications need a service worker that isn't registered yet.
+The display name drives the Today page greeting. Timezone and compact mode are **saved but not yet acted on** — the app formats dates in the device's local timezone. The reminder settings are acted on by the Android app (see Reminders above); a browser only keeps the choices.
 
 ---
 

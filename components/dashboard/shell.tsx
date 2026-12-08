@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   MenuBar,
@@ -11,6 +12,8 @@ import {
 import { signOut } from "@/lib/api/auth";
 import { Logo } from "@/components/ui/logo";
 import { QuickCapture } from "@/components/dashboard/quick-capture";
+import { onReminderTap, syncReminders } from "@/lib/notifications";
+import { loadSettings } from "@/lib/settings";
 
 type NavItem = {
   value: string;
@@ -54,6 +57,25 @@ function NavIcon({ icon, label }: { icon: string; label: string }) {
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
+
+  // Phone reminders: re-scheduled from the saved settings on each start, so
+  // an update or a reboot cannot leave them stale; a tapped one opens its page.
+  useEffect(() => {
+    // No permission dialog here: that belongs to the moment the person
+    // switches a reminder on, in Settings.
+    void syncReminders(loadSettings(), { prompt: false });
+    let cancelled = false;
+    let stop = () => {};
+    onReminderTap((path) => router.push(path)).then((fn) => {
+      // Cleaned up before the listener existed: remove it right away.
+      if (cancelled) fn();
+      else stop = fn;
+    });
+    return () => {
+      cancelled = true;
+      stop();
+    };
+  }, [router]);
 
   async function handleLogout() {
     await signOut();

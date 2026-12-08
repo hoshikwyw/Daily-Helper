@@ -6,8 +6,16 @@
 export type Settings = {
   displayName: string;
   timezone: string;
+  /** Phone reminders (the Android app only): a morning nudge, an evening one, a Sunday review. */
   dailyReminders: boolean;
+  /** `HH:MM`, 24-hour, device local time. */
+  morningTime: string;
+  eveningReminder: boolean;
+  eveningTime: string;
   weeklyReview: boolean;
+  weeklyTime: string;
+  /** Bumped when the meaning of the reminder switches changes; see loadSettings. */
+  remindersVersion: number;
   compactMode: boolean;
 };
 
@@ -16,7 +24,12 @@ export const DEFAULT_SETTINGS: Settings = {
   displayName: "",
   timezone: "UTC+8",
   dailyReminders: false,
+  morningTime: "08:00",
+  eveningReminder: false,
+  eveningTime: "21:00",
   weeklyReview: false,
+  weeklyTime: "18:00",
+  remindersVersion: 1,
   compactMode: false,
 };
 
@@ -43,7 +56,14 @@ export function loadSettings(): Settings {
     if (!raw) return DEFAULT_SETTINGS;
     // Spread over the defaults so a payload written by an older build can't
     // leave a newly-added field undefined.
-    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<Settings>) };
+    const stored = JSON.parse(raw) as Partial<Settings>;
+    // Before version 1 the reminder switches saved a wish and did nothing. Now
+    // they ring a phone, so an old "on" is not carried over unasked.
+    if (stored.remindersVersion === undefined) {
+      stored.dailyReminders = false;
+      stored.weeklyReview = false;
+    }
+    return { ...DEFAULT_SETTINGS, ...stored };
   } catch {
     return DEFAULT_SETTINGS;
   }
