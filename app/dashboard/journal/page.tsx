@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { toast } from "@kwyw/kayv-glass-ui";
 import {
@@ -18,6 +18,7 @@ import {
 } from "@/lib/journal";
 import { fromISODate, toISODate, todayISO } from "@/lib/date";
 import { onDataChanged } from "@/lib/data-events";
+import { useJournalMarkers } from "@/hooks/use-journal-markers";
 import { appendNote } from "@/lib/quick-capture";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
@@ -39,6 +40,12 @@ function startDate(linked: string | null): Date {
 function JournalEditor() {
   const linked = useSearchParams().get("date");
   const [selectedDate, setSelectedDate] = useState<Date>(() => startDate(linked));
+  // The month the calendar shows; follows the selected day and flips on its own.
+  const [view, setView] = useState(() => {
+    const d = startDate(linked);
+    return { year: d.getFullYear(), month: d.getMonth() };
+  });
+  const { markers, loading: markersLoading, setDay } = useJournalMarkers(view.year, view.month);
   const [entry, setEntry] = useState<JournalEntry | null>(null);
   // The editor's fields travel together, so one draft rather than three hooks.
   const [draft, setDraft] = useState<JournalDraft>(emptyJournalDraft);
@@ -47,9 +54,14 @@ function JournalEditor() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
+  // Each load takes a ticket; a response whose ticket is no longer current
+  // belongs to a day the person has already left, and is dropped.
+  const loadTicket = useRef(0);
   async function loadEntry(date: Date) {
+    const mine = ++loadTicket.current;
     setLoading(true);
     const found = await getJournalEntry(toISODate(date));
+    if (mine !== loadTicket.current) return;
     setEntry(found);
     setDraft(draftFromEntry(found));
     setLoading(false);
@@ -65,6 +77,7 @@ function JournalEditor() {
     const start = startDate(linked);
     /* eslint-disable react-hooks/set-state-in-effect -- seed from the URL, then fetch */
     setSelectedDate(start);
+    setView({ year: start.getFullYear(), month: start.getMonth() });
     loadEntry(start);
     /* eslint-enable react-hooks/set-state-in-effect */
     loadRecent();
@@ -77,16 +90,18 @@ function JournalEditor() {
     return onDataChanged((event) => {
       if (event.kind !== "journal") return;
       loadRecent();
+      setDay(event.entry.date, event.entry);
       if (event.entry.date !== toISODate(selectedDate)) return;
       const dirty = isJournalDirty(entry, draft);
       setEntry(event.entry);
       setDraft(dirty ? { ...draft, content: appendNote(draft.content, event.note) } : draftFromEntry(event.entry));
     });
      
-  }, [selectedDate, entry, draft]);
+  }, [selectedDate, entry, draft, setDay]);
 
   function handleDateChange(date: Date) {
     setSelectedDate(date);
+    setView({ year: date.getFullYear(), month: date.getMonth() });
     loadEntry(date);
   }
 
@@ -103,6 +118,7 @@ function JournalEditor() {
     setSaving(false);
     if (!saved) return;
     setEntry(saved);
+    setDay(saved.date, saved);
     toast({ title: "Journal saved", variant: "success" });
     loadRecent();
   }
@@ -116,6 +132,7 @@ function JournalEditor() {
     // Reset the editor back to a fresh entry for the same date.
     setEntry(null);
     setDraft(emptyJournalDraft());
+    setDay(toISODate(selectedDate), null);
     toast({ title: "Entry deleted", variant: "warning" });
     loadRecent();
   }
@@ -132,8 +149,13 @@ function JournalEditor() {
         {/* The editor leads on mobile — opening the journal should show a
             place to write, not a date picker. */}
         <JournalSidebar
-          selectedDate={selectedDate}
-          onDateChange={handleDateChange}
+          selectedDate={toISODate(selectedDate)}
+          onDateChange={(iso) => handleDateChange(fromISODate(iso))}
+          viewYear={view.year}
+          viewMonth={view.month}
+          onViewChange={(year, month) => setView({ year, month })}
+          markers={markers}
+          markersLoading={markersLoading}
           recentEntries={recentEntries}
           className="order-2 lg:order-1"
         />

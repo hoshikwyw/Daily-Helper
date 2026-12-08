@@ -102,6 +102,21 @@ export async function deleteJournalEntry(id: string): Promise<boolean> {
   return !reportError(error);
 }
 
+/**
+ * Entries within an inclusive date range, oldest first, or null when the read
+ * failed (toasted). Callers that cache must not remember a failure as empty.
+ */
+export async function fetchJournalEntriesInRange(from: string, to: string): Promise<JournalEntry[] | null> {
+  const { data, error } = await supabase
+    .from("journal_entries")
+    .select("*")
+    .gte("date", from)
+    .lte("date", to)
+    .order("date");
+  if (reportError(error)) return null;
+  return data ?? [];
+}
+
 /** Entries within an inclusive date range, oldest first — the weekly review. */
 export async function listJournalEntriesInRange(from: string, to: string): Promise<JournalEntry[]> {
   const { data, error } = await supabase
