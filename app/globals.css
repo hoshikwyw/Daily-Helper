@@ -276,3 +276,38 @@ body > .fixed.z-50.pointer-events-none {
 @media (prefers-reduced-motion: reduce) {
   .game-anim, .game-anim * { animation: none !important; }
 }
+
+/*
+ * Toasts (Ding). The pill takes the glass palette: a translucent slate body
+ * with a blur behind it, the app's status colours, and a top padding that
+ * keeps it clear of the phone's status bar. Everything else is the library's.
+ * Ding declares its variables on its own viewport element, so the overrides
+ * go there too (a :root value would lose to them); its stylesheet is
+ * prepended to <head>, so this one, later in order, wins the tie.
+ */
+.tst-viewport,
+.tst-viewport[data-position] {
+  --tst-bg: rgba(15, 23, 42, 0.86);
+  --tst-fg: #e2e8f0;
+  --tst-radius: 18px;
+  --tst-ring: rgba(255, 255, 255, 0.12);
+  --tst-shadow: 0 0 0 1px var(--tst-ring), 0 14px 36px -14px rgba(0, 0, 0, 0.65);
+  --tst-success: #34d399;
+  --tst-error: #fb7185;
+  --tst-warning: #fbbf24;
+  --tst-info: #7dd3fc;
+  --tst-pad: calc(16px + env(safe-area-inset-top));
+}
+.tst-viewport[data-tst-theme=light] {
+  --tst-bg: rgba(255, 255, 255, 0.86);
+  --tst-fg: #0f172a;
+  --tst-ring: rgba(15, 23, 42, 0.1);
+  --tst-success: #059669;
+  --tst-error: #e11d48;
+  --tst-warning: #b45309;
+  --tst-info: #0369a1;
+}
+.tst {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}

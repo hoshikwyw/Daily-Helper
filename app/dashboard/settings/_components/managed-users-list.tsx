@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Badge, Card, CardContent, CardHeader, toast } from "@kwyw/kayv-glass-ui";
+import { Badge, Card, CardContent, CardHeader } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { resendConfirmation, revokeInvitation } from "@/lib/api/admin";
 import {
   MANAGED_USER_STATUS_LABELS,

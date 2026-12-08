@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Keep the template; the real .env stays ignored.
 !.env.example
+
+# Kotlin compiler daemon session files, recreated on every Android build
+android/.kotlin/

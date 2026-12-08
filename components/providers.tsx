@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ThemeProvider, Toaster } from "@kwyw/kayv-glass-ui";
+import { ThemeProvider } from "@kwyw/kayv-glass-ui";
+import { Toaster } from "@/components/toaster";
 import { DeepLinkHandler } from "@/components/deep-link-handler";
 import { NativeInit } from "@/components/native-init";
 
@@ -71,8 +72,8 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {mounted && <DeepLinkHandler />}
       {/* Applies native status-bar styling */}
       {mounted && <NativeInit />}
-      {/* Toaster uses createPortal → needs real document; only render on client */}
-      {mounted && <Toaster position="top-right" />}
+      {/* The toast region portals into the document; only render on the client */}
+      {mounted && <Toaster />}
     </ThemeProvider>
   );
 }

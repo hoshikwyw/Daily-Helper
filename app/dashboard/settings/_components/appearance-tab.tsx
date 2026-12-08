@@ -4,6 +4,8 @@ import { Card, CardHeader, CardContent, useTheme, themes } from "@kwyw/kayv-glas
 import type { ThemeName } from "@kwyw/kayv-glass-ui";
 import type { Settings } from "@/lib/settings";
 import { FormLabel } from "@/components/ui/label";
+import { setToastSound, toastSoundEnabled } from "@/lib/toast";
+import { useState } from "react";
 import { ToggleRow } from "./toggle-row";
 
 type AppearanceTabProps = {
@@ -14,6 +16,8 @@ type AppearanceTabProps = {
 export function AppearanceTab({ settings, onSave }: AppearanceTabProps) {
   // Theme is owned by the library's provider, which persists it separately.
   const { theme, setTheme } = useTheme();
+  // Per device, like the theme: a tone is a property of this phone or laptop.
+  const [sound, setSound] = useState(() => (typeof window === "undefined" ? true : toastSoundEnabled()));
 
   return (
     <Card variant="elevated">
@@ -38,6 +42,16 @@ export function AppearanceTab({ settings, onSave }: AppearanceTabProps) {
               ))}
             </div>
           </div>
+
+          <ToggleRow
+            title="Toast sounds"
+            description="A soft tone with each confirmation"
+            checked={sound}
+            onChange={(next) => {
+              setSound(next);
+              setToastSound(next);
+            }}
+          />
 
           <ToggleRow
             title="Compact mode"

@@ -2,7 +2,8 @@
 
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Breadcrumb, toast } from "@kwyw/kayv-glass-ui";
+import { Breadcrumb } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { deleteProject, getProject, updateProject } from "@/lib/api/projects";
 import { listTasksByProject } from "@/lib/api/tasks";
 import {

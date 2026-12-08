@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Modal, ModalHeader, ModalBody, ModalFooter, Button, Input, toast } from "@kwyw/kayv-glass-ui";
+import { Modal, ModalHeader, ModalBody, ModalFooter, Button, Input } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { ModalForm } from "@/components/ui/modal-form";
 import { FormLabel } from "@/components/ui/label";
 import { DEFAULT_GOAL_EMOJI, GOAL_NAME_MAX } from "@/lib/savings-goals";

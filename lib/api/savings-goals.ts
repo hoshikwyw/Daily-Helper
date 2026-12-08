@@ -1,4 +1,3 @@
-import { toast } from "@kwyw/kayv-glass-ui";
 import { supabase } from "@/lib/supabase";
 import { getUserId, isSchemaError, reportError, reportSchemaError } from "@/lib/db";
 import { isSavingsEntry } from "@/lib/game";
@@ -77,20 +76,20 @@ export async function updateGoal(id: string, patch: Partial<NewGoal>): Promise<S
 }
 
 /**
- * After an entry is saved: if it took its goal over the line, says so. Judged
- * on a fresh read, so two quick contributions count in order. Quiet otherwise.
+ * After an entry is saved: the goal it just took over the line, or null.
+ * Judged on a fresh read, so two quick contributions count in order. The
+ * caller folds the news into its own toast, since two toasts in a row would
+ * morph into one and the first would be lost.
  */
-export async function announceGoalReached(entry: Pick<Expense, "id" | "goal_id">): Promise<void> {
-  if (!entry.goal_id) return;
+export async function goalJustReached(entry: Pick<Expense, "id" | "goal_id">): Promise<SavingsGoal | null> {
+  if (!entry.goal_id) return null;
   const [goals, rows] = await Promise.all([listGoals(), listSavingsEntries()]);
-  if (!goals.ok) return;
+  if (!goals.ok) return null;
   const goal = goals.goals.find((g) => g.id === entry.goal_id);
-  if (!goal) return;
+  if (!goal) return null;
   const before = goalProgress(goal, rows.filter((e) => e.id !== entry.id), todayISO());
   const after = goalProgress(goal, rows, todayISO());
-  if (!before.reached && after.reached) {
-    toast({ title: `${goal.emoji} Goal reached`, description: `${goal.name} is fully funded.`, variant: "success" });
-  }
+  return !before.reached && after.reached ? goal : null;
 }
 
 /** Removes the goal; its entries stay in the ledger with no goal attached. */

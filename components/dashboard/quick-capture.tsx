@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Button, Input, Modal, ModalBody, ModalFooter, ModalHeader, toast } from "@kwyw/kayv-glass-ui";
+import { Button, Input, Modal, ModalBody, ModalFooter, ModalHeader } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { ModalForm } from "@/components/ui/modal-form";
 import { NativeSelect } from "@/components/ui/native-select";
 import { TextArea } from "@/components/ui/text-area";

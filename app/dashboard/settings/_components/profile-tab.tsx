@@ -9,8 +9,8 @@ import {
   Button,
   Input,
   Select,
-  toast,
 } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { TIMEZONES, type Settings } from "@/lib/settings";
 import { AccountCard } from "./account-card";
 

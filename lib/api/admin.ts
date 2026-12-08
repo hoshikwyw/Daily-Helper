@@ -1,5 +1,5 @@
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
-import { toast } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { friendlyResendError, friendlySignUpError } from "@/lib/auth-messages";
 import { supabase } from "@/lib/supabase";
 import { getUserId, isSchemaError, reportError, reportSchemaError } from "@/lib/db";

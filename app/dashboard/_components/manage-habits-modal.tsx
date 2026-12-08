@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Modal, ModalHeader, ModalBody, ModalFooter, Button, toast } from "@kwyw/kayv-glass-ui";
+import { Modal, ModalHeader, ModalBody, ModalFooter, Button } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { FieldLabel } from "@/components/ui/label";
 import { EmptyState } from "@/components/ui/empty-state";
 import {

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Card, CardContent, CardFooter, CardHeader, toast } from "@kwyw/kayv-glass-ui";
+import { Alert, Button, Card, CardContent, CardFooter, CardHeader } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { remindersSupported, sendTestReminder, syncReminders, type ReminderSyncOutcome } from "@/lib/notifications";
 import { describeReminders, normalizeTime, remindersFor } from "@/lib/reminders";
 import type { Settings } from "@/lib/settings";

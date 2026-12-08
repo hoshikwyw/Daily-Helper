@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ConfettiButton, toast } from "@kwyw/kayv-glass-ui";
+import { ConfettiButton } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { createTask, listTasksDueOrActive, setTaskStatus } from "@/lib/api/tasks";
 import { onDataChanged } from "@/lib/data-events";
 import { listActiveProjects } from "@/lib/api/projects";

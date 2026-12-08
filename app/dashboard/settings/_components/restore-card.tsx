@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Alert, Badge, Button, Card, CardContent, CardHeader, Checkbox, toast } from "@kwyw/kayv-glass-ui";
+import { Alert, Badge, Button, Card, CardContent, CardHeader, Checkbox } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { getSession } from "@/lib/api/auth";
 import { restoreBackup, type TableReport } from "@/lib/api/restore";
 import { summarizeBackup, type BackupFile } from "@/lib/backup";

@@ -8,8 +8,8 @@ import {
   ModalFooter,
   Button,
   Input,
-  toast,
 } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { ModalForm } from "@/components/ui/modal-form";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RepeatPicker } from "@/components/ui/repeat-picker";

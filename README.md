@@ -211,6 +211,7 @@ lib/api/<entity>.ts    All Supabase access. The ONLY place queries are written.
 
 - Nothing outside `lib/api/` and `lib/db.ts` imports `@/lib/supabase`. Pages call `listTasks()`, not `supabase.from("tasks")`.
 - In `lib/api/*`, reads return `[]`/`null`, writes return the row or `null`, deletes return `boolean`. Errors are toasted inside the layer, so call sites read `if (!created) return;`.
+- Toasts are [Ding](https://ding.yusufcengiz.dev/) (`@yusufceng1z/ding-react`), behind `lib/toast.ts`: every call site uses the same `toast({ title, description, variant })` shape, the region is mounted once in `components/providers.tsx`, and the pill is styled with Ding's CSS variables at the end of `globals.css`. A soft tone plays with each toast; Settings → Appearance switches it off per device.
 - `lib/*.ts` domain modules are pure and React-free, so they are testable without a DOM — see `npm test`.
 - Shared vocabulary — status colors, badge variants, select options — lives once in `lib/constants.ts` and is derived, never re-typed.
 

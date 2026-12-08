@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Card, CardContent, Button, toast } from "@kwyw/kayv-glass-ui";
+import { Card, CardContent, Button } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { createProject, listProjects, type NewProject } from "@/lib/api/projects";
 import { listProjectTaskCounts, type TaskCount } from "@/lib/api/tasks";
 import {

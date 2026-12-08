@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Modal, ModalHeader, ModalBody, ModalFooter, Button, toast } from "@kwyw/kayv-glass-ui";
+import { Modal, ModalHeader, ModalBody, ModalFooter, Button } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import {
   deleteRecurrence,
   listRecurrences,

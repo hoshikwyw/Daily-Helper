@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Badge, Button, Tabs, TabList, Tab, TabPanels, TabPanel, toast } from "@kwyw/kayv-glass-ui";
+import { Badge, Button, Tabs, TabList, Tab, TabPanels, TabPanel } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import {
   createTask,
   deleteTask,

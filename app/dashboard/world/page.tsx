@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Alert, Button, Confetti, toast, type ConfettiRef } from "@kwyw/kayv-glass-ui";
+import { Alert, Button, Confetti, type ConfettiRef } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { FieldLabel } from "@/components/ui/label";

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Button, Tabs, TabList, Tab, TabPanels, TabPanel, toast } from "@kwyw/kayv-glass-ui";
+import { Button, Tabs, TabList, Tab, TabPanels, TabPanel } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { deleteExpense, listExpensesInRange, updateExpense, type NewExpense } from "@/lib/api/expenses";
 import type { Schedule } from "@/lib/recurrence";
 import { useCreateEntry } from "@/hooks/use-create-entry";
@@ -10,7 +11,7 @@ import { useBudgets } from "@/hooks/use-budgets";
 import { useSavingsGoals } from "@/hooks/use-savings-goals";
 import { goalsProgress, totalSaved, unassignedSavings } from "@/lib/savings-goals";
 import { SAVINGS_CATEGORY } from "@/lib/game";
-import { announceGoalReached, type NewGoal } from "@/lib/api/savings-goals";
+import { goalJustReached, type NewGoal } from "@/lib/api/savings-goals";
 import { SavingsTab } from "./_components/savings-tab";
 import { GoalModal } from "./_components/goal-modal";
 import { useExpenseCategories } from "@/hooks/use-expense-categories";
@@ -187,8 +188,12 @@ export default function ExpensesPage() {
     const updated = await updateExpense(id, values);
     if (!updated) return false;
     replaceEntry(updated);
-    toast({ title: "Entry updated", variant: "success" });
-    void announceGoalReached(updated);
+    const reached = await goalJustReached(updated);
+    toast(
+      reached
+        ? { title: `${reached.emoji} Goal reached`, description: `Entry updated. ${reached.name} is fully funded.`, variant: "success" }
+        : { title: "Entry updated", variant: "success" }
+    );
     void savings.refresh();
     return true;
   }

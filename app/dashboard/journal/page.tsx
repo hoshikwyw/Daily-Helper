@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { toast } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import {
   deleteJournalEntry,
   getJournalEntry,

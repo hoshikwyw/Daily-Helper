@@ -1,4 +1,4 @@
-import { toast } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { getSession } from "@/lib/api/auth";
 

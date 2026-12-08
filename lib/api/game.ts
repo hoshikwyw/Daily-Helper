@@ -1,4 +1,4 @@
-import { toast } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { supabase } from "@/lib/supabase";
 import { getUserId, isSchemaError, reportError, reportSchemaError } from "@/lib/db";
 import { DEFAULT_WORLD_NAME, EMPTY_PROGRESS, GAME_CATEGORIES, cleanWorldName, type GameProgress } from "@/lib/game";

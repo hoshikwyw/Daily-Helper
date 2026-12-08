@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Alert, Button, Card, CardContent, CardFooter, CardHeader, toast } from "@kwyw/kayv-glass-ui";
+import { Alert, Button, Card, CardContent, CardFooter, CardHeader } from "@kwyw/kayv-glass-ui";
+import { toast } from "@/lib/toast";
 import { getSession, updatePassword } from "@/lib/api/auth";
 import { newPasswordProblem } from "@/lib/password";
 import { NewPasswordFields } from "@/components/ui/new-password-fields";
