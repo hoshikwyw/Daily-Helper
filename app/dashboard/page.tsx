@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ConfettiButton, toast } from "@kwyw/kayv-glass-ui";
 import { createTask, listTasksDueOrActive, setTaskStatus } from "@/lib/api/tasks";
+import { onDataChanged } from "@/lib/data-events";
 import { listActiveProjects } from "@/lib/api/projects";
 import { getJournalEntry, setJournalMood } from "@/lib/api/journal";
 import { listExpensesInRange } from "@/lib/api/expenses";
@@ -99,6 +100,15 @@ export default function TodayPage() {
     loadData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [syncVersion]);
+
+  // Quick capture can add a task, an entry, or a journal line from here.
+  // Re-subscribed when the date changes so a re-read after midnight is today's.
+  useEffect(() => {
+    return onDataChanged(() => {
+      loadData();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [today]);
 
   async function handleQuickAdd(title: string): Promise<boolean> {
     const created = await createTask({ title, due_date: today });

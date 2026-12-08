@@ -65,6 +65,18 @@ export async function saveJournalEntry(
   return data;
 }
 
+/** Replaces only the text of an entry; mood and highlights are left as they are. */
+export async function appendJournalContent(id: string, content: string): Promise<JournalEntry | null> {
+  const { data, error } = await supabase
+    .from("journal_entries")
+    .update({ content })
+    .eq("id", id)
+    .select()
+    .single();
+  if (reportError(error)) return null;
+  return data;
+}
+
 /**
  * Sets just the mood for a date — the Today page's check-in. Creates an empty
  * entry when the day has none yet, so a mood can be logged before any writing.

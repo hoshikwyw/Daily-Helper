@@ -10,6 +10,7 @@ import {
 } from "@kwyw/kayv-glass-ui";
 import { signOut } from "@/lib/api/auth";
 import { Logo } from "@/components/ui/logo";
+import { QuickCapture } from "@/components/dashboard/quick-capture";
 
 type NavItem = {
   value: string;
@@ -131,6 +132,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto pt-[env(safe-area-inset-top)] pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
         {children}
       </main>
+      <QuickCapture />
     </div>
   );
 }

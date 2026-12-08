@@ -127,6 +127,13 @@ before, goal or not. The maths lives in `lib/savings-goals.ts`, with tests.
 
 Existing projects need `supabase/migrations/010_savings_goals.sql` applied once.
 
+### Quick add
+
+The round **+** button on every page adds a task (title, Today / Tomorrow / no date,
+priority), a money entry (the Money page's own form, savings goals included), or a line
+in today's journal, which starts the day's entry or goes under what is already there.
+The page showing that kind of data re-reads itself, so nothing needs a reload.
+
 ### Export and backup
 
 **Settings → Data** exports everything you own as one JSON file (tasks, projects,

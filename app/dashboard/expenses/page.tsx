@@ -2,20 +2,15 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Button, Tabs, TabList, Tab, TabPanels, TabPanel, toast } from "@kwyw/kayv-glass-ui";
-import {
-  createExpense,
-  deleteExpense,
-  listExpensesInRange,
-  updateExpense,
-  type NewExpense,
-} from "@/lib/api/expenses";
-import { createRecurrence } from "@/lib/api/recurrences";
-import { describeSchedule, firstOccurrence, type Schedule } from "@/lib/recurrence";
+import { deleteExpense, listExpensesInRange, updateExpense, type NewExpense } from "@/lib/api/expenses";
+import type { Schedule } from "@/lib/recurrence";
+import { useCreateEntry } from "@/hooks/use-create-entry";
+import { onDataChanged } from "@/lib/data-events";
 import { useBudgets } from "@/hooks/use-budgets";
 import { useSavingsGoals } from "@/hooks/use-savings-goals";
-import { goalProgress, goalsProgress, totalSaved, unassignedSavings } from "@/lib/savings-goals";
+import { goalsProgress, totalSaved, unassignedSavings } from "@/lib/savings-goals";
 import { SAVINGS_CATEGORY } from "@/lib/game";
-import type { NewGoal } from "@/lib/api/savings-goals";
+import { announceGoalReached, type NewGoal } from "@/lib/api/savings-goals";
 import { SavingsTab } from "./_components/savings-tab";
 import { GoalModal } from "./_components/goal-modal";
 import { useExpenseCategories } from "@/hooks/use-expense-categories";
@@ -94,7 +89,8 @@ export default function ExpensesPage() {
   // December of the previous year, fetched only when January is in focus
   // with a category: it is the one comparison month the loaded year lacks.
   const [december, setDecember] = useState<{ year: number; rows: Expense[] } | null>(null);
-  const { sync, version: syncVersion } = useRecurrenceSync();
+  const { version: syncVersion } = useRecurrenceSync();
+  const createEntry = useCreateEntry();
   const { budgets, saveBudget } = useBudgets();
   const savings = useSavingsGoals();
   const refreshSavings = savings.refresh;
@@ -104,6 +100,11 @@ export default function ExpensesPage() {
   useEffect(() => {
     void refreshSavings();
   }, [syncVersion, refreshSavings]);
+  useEffect(() => {
+    return onDataChanged((event) => {
+      if (event.kind === "expenses") void refreshSavings();
+    });
+  }, [refreshSavings]);
 
   // Each tab can land on a year outside the currently-loaded one — the daily
   // calendar by flipping months, the others via their year pickers. Syncing
@@ -131,50 +132,15 @@ export default function ExpensesPage() {
   }
 
   async function handleCreateEntry(values: NewExpense, repeat: Schedule | null): Promise<boolean> {
-    if (repeat) {
-      // The rule is the record; the sync creates the entry itself (and any
-      // missed ones, when the date is in the past) and refetches the year.
-      const rule = await createRecurrence({
-        target: "expense",
-        ...repeat,
-        next_due: firstOccurrence(repeat),
-        kind: values.kind,
-        amount: values.amount,
-        category: values.category,
-        description: values.description ?? null,
-      });
-      if (!rule) return false;
-      await sync();
-      toast({
-        title: "Repeat set up",
-        description: describeSchedule(rule),
-        variant: "success",
-      });
-      return true;
+    const result = await createEntry(values, repeat);
+    if (!result.ok) return false;
+    // A repeating rule's entries arrive through the sync and its version;
+    // the goal check happens inside createEntry.
+    if (result.entry) {
+      addEntry(result.entry);
+      void savings.refresh();
     }
-
-    const created = await createExpense(values);
-    if (!created) return false;
-    addEntry(created);
-    toast({
-      title: created.kind === "income" ? "Income added" : "Expense added",
-      variant: "success",
-    });
-    await announceGoalReached(created);
     return true;
-  }
-
-  // A contribution that takes its goal over the line gets its own moment.
-  // Judged on the re-read list, so two quick contributions count in order.
-  async function announceGoalReached(entry: Expense) {
-    const fresh = await savings.refresh();
-    const goal = entry.goal_id ? savings.goals.find((g) => g.id === entry.goal_id) : null;
-    if (!goal) return;
-    const before = goalProgress(goal, fresh.filter((e) => e.id !== entry.id), todayISO());
-    const after = goalProgress(goal, fresh, todayISO());
-    if (!before.reached && after.reached) {
-      toast({ title: `${goal.emoji} Goal reached`, description: `${goal.name} is fully funded.`, variant: "success" });
-    }
   }
 
   function openEdit(entry: Expense) {
@@ -222,7 +188,8 @@ export default function ExpensesPage() {
     if (!updated) return false;
     replaceEntry(updated);
     toast({ title: "Entry updated", variant: "success" });
-    await announceGoalReached(updated);
+    void announceGoalReached(updated);
+    void savings.refresh();
     return true;
   }
 

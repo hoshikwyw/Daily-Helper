@@ -10,6 +10,7 @@ import {
   updateTask,
   type NewTask,
 } from "@/lib/api/tasks";
+import { onDataChanged } from "@/lib/data-events";
 import { listProjectOptions } from "@/lib/api/projects";
 import { createRecurrence } from "@/lib/api/recurrences";
 import { describeSchedule, firstOccurrence, type Schedule } from "@/lib/recurrence";
@@ -74,6 +75,14 @@ export default function TasksPage() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadData();
   }, [syncVersion]);
+
+  // A task added by quick capture shows up without a reload.
+  useEffect(() => {
+    return onDataChanged((event) => {
+      if (event.kind === "tasks") loadData();
+    });
+     
+  }, []);
 
   function openDetail(task: Task) {
     setSelected(task);

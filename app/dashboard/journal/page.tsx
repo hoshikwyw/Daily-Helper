@@ -17,6 +17,8 @@ import {
   type JournalDraft,
 } from "@/lib/journal";
 import { fromISODate, toISODate, todayISO } from "@/lib/date";
+import { onDataChanged } from "@/lib/data-events";
+import { appendNote } from "@/lib/quick-capture";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { PageLoader } from "@/components/ui/page-loader";
@@ -67,6 +69,21 @@ function JournalEditor() {
     /* eslint-enable react-hooks/set-state-in-effect */
     loadRecent();
   }, [linked]);
+
+  // A quick note lands in a day's entry. The recent list follows; the editor
+  // follows only when that day is on screen, and typing in progress is kept:
+  // the note joins the draft under it, exactly as it joined the saved text.
+  useEffect(() => {
+    return onDataChanged((event) => {
+      if (event.kind !== "journal") return;
+      loadRecent();
+      if (event.entry.date !== toISODate(selectedDate)) return;
+      const dirty = isJournalDirty(entry, draft);
+      setEntry(event.entry);
+      setDraft(dirty ? { ...draft, content: appendNote(draft.content, event.note) } : draftFromEntry(event.entry));
+    });
+     
+  }, [selectedDate, entry, draft]);
 
   function handleDateChange(date: Date) {
     setSelectedDate(date);

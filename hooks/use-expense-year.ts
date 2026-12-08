@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { listExpensesForYear } from "@/lib/api/expenses";
 import { fromISODate } from "@/lib/date";
 import { useRecurrenceSync } from "@/components/recurrence-sync";
+import { onDataChanged } from "@/lib/data-events";
 import type { Expense } from "@/lib/types";
 
 /**
@@ -63,6 +64,16 @@ export function useExpenseYear(year: number) {
     }
     load(year);
   }, [year, load, syncVersion]);
+
+  // An entry added by quick capture from another page: every cached year
+  // is suspect, as after a sync.
+  useEffect(() => {
+    return onDataChanged((event) => {
+      if (event.kind !== "expenses") return;
+      cache.current.clear();
+      load(year);
+    });
+  }, [year, load]);
 
   /** Shows a just-created entry without waiting for a refetch. */
   const addEntry = useCallback(
