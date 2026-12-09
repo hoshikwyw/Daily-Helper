@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Badge, Button, Tabs, TabList, Tab, TabPanels, TabPanel } from "@kwyw/kayv-glass-ui";
 import { toast } from "@/lib/toast";
 import {
@@ -27,11 +27,16 @@ import {
   type TaskDraft,
   type TaskTab,
 } from "@/lib/tasks";
+import { emptyLabelForDay, filterByDueDate, sortTasks, taskDayActivity } from "@/lib/task-order";
+import { formatFullDayLabel, fromISODate } from "@/lib/date";
+import { useToday } from "@/hooks/use-today";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { useRecurrenceSync } from "@/components/recurrence-sync";
 import { RecurringRulesModal } from "@/components/ui/recurring-rules-modal";
 import { TaskList } from "./_components/task-list";
+import { TaskCalendar } from "./_components/task-calendar";
+import { Card, CardContent, CardHeader } from "@kwyw/kayv-glass-ui";
 import { CreateTaskModal } from "./_components/create-task-modal";
 import { TaskDetailDrawer } from "./_components/task-detail-drawer";
 import type { Project, Task, TaskStatus } from "@/lib/types";
@@ -55,6 +60,28 @@ export default function TasksPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [showRecurring, setShowRecurring] = useState(false);
   const { version: syncVersion, sync } = useRecurrenceSync();
+  // The calendar: which month is on screen, and the one day the list is
+  // narrowed to, if any. Every task is already loaded, so no fetch per month.
+  // Null until mounted, so the static export carries no build-machine date;
+  // the calendar renders once it is known.
+  const today = useToday();
+  const [view, setView] = useState<{ year: number; month: number } | null>(null);
+  useEffect(() => {
+    if (today && !view) {
+      const d = fromISODate(today);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setView({ year: d.getFullYear(), month: d.getMonth() });
+    }
+  }, [today, view]);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+
+  function pickDate(date: string | null) {
+    setSelectedDate(date);
+    if (date) {
+      const d = fromISODate(date);
+      setView({ year: d.getFullYear(), month: d.getMonth() });
+    }
+  }
 
   // Detail drawer. The draft lives here rather than in the drawer so pending
   // edits aren't lost while the drawer animates in and out.
@@ -155,7 +182,16 @@ export default function TasksPage() {
     toast({ title: "Task deleted", variant: "warning" });
   }
 
-  const counts = countByTab(tasks);
+  // Due date first, then priority, done tasks last; narrowed to one day when
+  // picked. Memoised: the drawer's draft lives on this page, so typing there
+  // must not re-sort the list.
+  const ordered = useMemo(() => sortTasks(tasks), [tasks]);
+  const shown = useMemo(
+    () => (selectedDate ? filterByDueDate(ordered, selectedDate) : ordered),
+    [ordered, selectedDate]
+  );
+  const counts = useMemo(() => countByTab(shown), [shown]);
+  const activity = useMemo(() => taskDayActivity(tasks), [tasks]);
   const projectName = (id: string | null) => projectNameById(projects, id);
 
   return (
@@ -163,7 +199,11 @@ export default function TasksPage() {
       <PageHeader
         breadcrumb={[{ label: "Today", href: "/dashboard" }, { label: "Tasks" }]}
         title="Tasks"
-        subtitle={`${counts.all} total · ${counts.done} done`}
+        subtitle={
+          selectedDate
+            ? `${formatFullDayLabel(selectedDate)} · ${counts.all} due · ${counts.done} done`
+            : `${counts.all} total · ${counts.done} done`
+        }
         actions={
           <>
             <Button variant="ghost" size="sm" onClick={() => setShowRecurring(true)}>
@@ -176,7 +216,25 @@ export default function TasksPage() {
         }
       />
 
-      <div className="relative">
+      {/* The list leads on a phone; the calendar takes the left rail on a wide screen. */}
+      <div className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] gap-4 lg:gap-6 lg:items-start">
+        <Card variant="elevated" className="order-2 lg:order-1">
+          <CardHeader title="By due date" description="Dotted days have tasks due. Tap one to see just that day." />
+          <CardContent>
+            {view && (
+              <TaskCalendar
+                viewYear={view.year}
+                viewMonth={view.month}
+                onViewChange={(year, month) => setView({ year, month })}
+                selectedDate={selectedDate}
+                onSelect={pickDate}
+                activity={activity}
+              />
+            )}
+          </CardContent>
+        </Card>
+
+        <div className="order-1 lg:order-2 min-w-0">
         <Tabs value={activeTab} onChange={(v) => setActiveTab(v as TaskTab)}>
           <TabList className="scroll-x">
             {TASK_TABS.map(({ value, label }) => (
@@ -191,8 +249,9 @@ export default function TasksPage() {
               <TabPanel key={value} value={value}>
                 <TaskList
                   loading={loading}
-                  tasks={filterByTab(tasks, value)}
-                  emptyLabel={emptyLabelForTab(value)}
+                  tasks={filterByTab(shown, value)}
+                  emptyLabel={selectedDate ? emptyLabelForDay(value) : emptyLabelForTab(value)}
+                  groupFrom={selectedDate ? null : today}
                   projectName={projectName}
                   onOpen={openDetail}
                   onStatusChange={handleQuickStatus}
@@ -201,12 +260,14 @@ export default function TasksPage() {
             ))}
           </TabPanels>
         </Tabs>
+        </div>
       </div>
 
       <CreateTaskModal
         open={showCreate}
         onClose={() => setShowCreate(false)}
         projects={projects}
+        defaultDueDate={selectedDate}
         onSubmit={handleCreate}
       />
 

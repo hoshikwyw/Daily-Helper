@@ -11,7 +11,7 @@ Runs as a web app and, via Capacitor, as native Android and iOS apps from the sa
 | Module | Description |
 |---|---|
 | **Today** | Daily overview — tasks due today, active projects, mood check-in, daily habits with streaks, journal snapshot, this month's money stats by category, the tightest budget, and upcoming recurring entries |
-| **Tasks** | Create, filter, and manage tasks with priority levels, project links, and repeating tasks |
+| **Tasks** | Tasks ordered by due date and grouped under Overdue, Today, Tomorrow and later days, with priority levels, project links, repeating tasks, and a calendar of due dates that narrows the list to one day |
 | **Projects** | Track projects with status, tech stack, color labels, and linked tasks |
 | **Journal** | Daily journal entries with mood tracking, highlights, and a calendar that marks written days with the day's mood colour |
 | **Review** | One page per week — tasks finished against the week before, mood by day, habit dots and streaks, spending and earning with where it went, and the journal highlights, with a Monday nudge on Today |

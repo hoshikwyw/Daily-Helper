@@ -29,6 +29,8 @@ type CreateTaskModalProps = {
   open: boolean;
   onClose: () => void;
   projects: Project[];
+  /** `YYYY-MM-DD` the due date starts on each time the modal opens; the calendar's day. */
+  defaultDueDate?: string | null;
   /**
    * Persists the task, or sets up a repeating rule when `repeat` is given;
    * returns true on success. A repeating task always has a due date.
@@ -36,7 +38,7 @@ type CreateTaskModalProps = {
   onSubmit: (values: NewTask, repeat: Schedule | null) => Promise<boolean>;
 };
 
-export function CreateTaskModal({ open, onClose, projects, onSubmit }: CreateTaskModalProps) {
+export function CreateTaskModal({ open, onClose, projects, defaultDueDate = null, onSubmit }: CreateTaskModalProps) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("medium");
@@ -44,6 +46,14 @@ export function CreateTaskModal({ open, onClose, projects, onSubmit }: CreateTas
   const [dueDate, setDueDate] = useState("");
   const [repeat, setRepeat] = useState<RepeatChoice>(NO_REPEAT);
   const [saving, setSaving] = useState(false);
+
+  // The modal stays mounted between uses; the due date follows the day picked
+  // in the calendar on each open (React's "adjust state from props" pattern).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setDueDate(defaultDueDate ?? "");
+  }
 
   // A schedule needs a date to anchor on, so choosing a repeat without a due
   // date fills in today rather than silently picking one.
