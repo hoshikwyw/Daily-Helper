@@ -78,7 +78,9 @@ export function CategoryOverviewCard({
           {budget && (
             <div>
               <div className="flex items-baseline justify-between text-xs mb-1.5">
-                <span className="text-slate-400">Budget {fmt(budget.limit)}</span>
+                <span className="text-slate-400">
+                  {budget.guide ? "Guide" : "Budget"} {fmt(budget.limit)}
+                </span>
                 <BudgetLeft budget={budget} />
               </div>
               <BudgetBar budget={budget} />

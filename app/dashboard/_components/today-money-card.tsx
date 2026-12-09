@@ -106,6 +106,7 @@ export function TodayMoneyCard({
               limit={TOP_CATEGORIES}
               period="this month"
               budgets={budgets}
+              income={getTotals(entries).income}
             />
 
             <a

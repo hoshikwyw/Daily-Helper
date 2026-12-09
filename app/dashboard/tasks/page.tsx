@@ -28,15 +28,14 @@ import {
   type TaskTab,
 } from "@/lib/tasks";
 import { emptyLabelForDay, filterByDueDate, sortTasks, taskDayActivity } from "@/lib/task-order";
-import { formatFullDayLabel, fromISODate } from "@/lib/date";
+import { formatFullDayLabel } from "@/lib/date";
 import { useToday } from "@/hooks/use-today";
 import { PageContainer } from "@/components/ui/page-container";
 import { PageHeader } from "@/components/ui/page-header";
 import { useRecurrenceSync } from "@/components/recurrence-sync";
 import { RecurringRulesModal } from "@/components/ui/recurring-rules-modal";
 import { TaskList } from "./_components/task-list";
-import { TaskCalendar } from "./_components/task-calendar";
-import { Card, CardContent, CardHeader } from "@kwyw/kayv-glass-ui";
+import { DateFilterField } from "./_components/date-filter-field";
 import { CreateTaskModal } from "./_components/create-task-modal";
 import { TaskDetailDrawer } from "./_components/task-detail-drawer";
 import type { Project, Task, TaskStatus } from "@/lib/types";
@@ -60,28 +59,11 @@ export default function TasksPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [showRecurring, setShowRecurring] = useState(false);
   const { version: syncVersion, sync } = useRecurrenceSync();
-  // The calendar: which month is on screen, and the one day the list is
-  // narrowed to, if any. Every task is already loaded, so no fetch per month.
-  // Null until mounted, so the static export carries no build-machine date;
-  // the calendar renders once it is known.
+  // The one day the list is narrowed to, if any. Every task is already
+  // loaded, so the date field's calendar needs no fetch. `today` is null until
+  // mounted, so the static export carries no build-machine date.
   const today = useToday();
-  const [view, setView] = useState<{ year: number; month: number } | null>(null);
-  useEffect(() => {
-    if (today && !view) {
-      const d = fromISODate(today);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setView({ year: d.getFullYear(), month: d.getMonth() });
-    }
-  }, [today, view]);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
-
-  function pickDate(date: string | null) {
-    setSelectedDate(date);
-    if (date) {
-      const d = fromISODate(date);
-      setView({ year: d.getFullYear(), month: d.getMonth() });
-    }
-  }
 
   // Detail drawer. The draft lives here rather than in the drawer so pending
   // edits aren't lost while the drawer animates in and out.
@@ -216,25 +198,13 @@ export default function TasksPage() {
         }
       />
 
-      {/* The list leads on a phone; the calendar takes the left rail on a wide screen. */}
-      <div className="relative grid grid-cols-1 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)] gap-4 lg:gap-6 lg:items-start">
-        <Card variant="elevated" className="order-2 lg:order-1">
-          <CardHeader title="By due date" description="Dotted days have tasks due. Tap one to see just that day." />
-          <CardContent>
-            {view && (
-              <TaskCalendar
-                viewYear={view.year}
-                viewMonth={view.month}
-                onViewChange={(year, month) => setView({ year, month })}
-                selectedDate={selectedDate}
-                onSelect={pickDate}
-                activity={activity}
-              />
-            )}
-          </CardContent>
-        </Card>
+      <div className="relative space-y-4">
+        {/* The date filter sits above the tabs: a small field that opens the
+            calendar as a popup, so the list keeps the whole width. */}
+        {today && (
+          <DateFilterField value={selectedDate} onChange={setSelectedDate} activity={activity} today={today} />
+        )}
 
-        <div className="order-1 lg:order-2 min-w-0">
         <Tabs value={activeTab} onChange={(v) => setActiveTab(v as TaskTab)}>
           <TabList className="scroll-x">
             {TASK_TABS.map(({ value, label }) => (
@@ -260,7 +230,6 @@ export default function TasksPage() {
             ))}
           </TabPanels>
         </Tabs>
-        </div>
       </div>
 
       <CreateTaskModal

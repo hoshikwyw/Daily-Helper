@@ -17,6 +17,7 @@ import { GoalModal } from "./_components/goal-modal";
 import { useExpenseCategories } from "@/hooks/use-expense-categories";
 import { useExpenseYear } from "@/hooks/use-expense-year";
 import { budgetProgress, effectiveBudgets } from "@/lib/budgets";
+import { limitsWithGuides } from "@/lib/allocation";
 import { SetBudgetsModal } from "./_components/set-budgets-modal";
 import { useRecurrenceSync } from "@/components/recurrence-sync";
 import { RecurringRulesModal } from "@/components/ui/recurring-rules-modal";
@@ -322,16 +323,40 @@ export default function ExpensesPage() {
     [entries, selectedMonthPrefix]
   );
 
-  // The limits in force for the selected month (set once, carried forward),
-  // and how the month's spending sits against them.
+  // The limits in force for the selected month: budgets set by the person
+  // (set once, carried forward), and for every other built-in category a
+  // guide share of the month's income, so the moment income is recorded each
+  // category has a line to stay under. Then how the spending sits against them.
   const monthLimits = useMemo(
     () => effectiveBudgets(budgets, selectedMonthPrefix),
     [budgets, selectedMonthPrefix]
   );
+  const monthIncome = useMemo(() => getTotals(monthlyEntries).income, [monthlyEntries]);
+  const monthGuides = useMemo(() => limitsWithGuides(monthLimits, monthIncome), [monthLimits, monthIncome]);
   const monthBudgets = useMemo(
-    () => budgetProgress(monthLimits, monthlyEntries),
-    [monthLimits, monthlyEntries]
+    () => budgetProgress(monthGuides.limits, monthlyEntries, monthGuides.guided),
+    [monthGuides, monthlyEntries]
   );
+
+  /** Writes every guide as a real budget for the month, so it stays when income changes. */
+  async function handleKeepGuides() {
+    const guided = [...monthGuides.guided];
+    const results = await Promise.all(guided.map((c) => saveBudget(c, selectedMonthPrefix, monthGuides.limits[c])));
+    const failed = guided.filter((_, i) => !results[i]);
+    if (failed.length === 0) {
+      toast({
+        title: "Guides saved as budgets",
+        description: `${guided.length} limits for ${MONTHS[selectedMonth]} onward. Change any under ◎ Budgets.`,
+        variant: "success",
+      });
+    } else {
+      toast({
+        title: failed.length === guided.length ? "Couldn't save the guides" : "Some guides were not saved",
+        description: `${failed.join(", ")} still follow the income. Try again in a moment.`,
+        variant: "danger",
+      });
+    }
+  }
 
   const monthlyTotals = useMemo(
     () => getMonthlyTotals(entries, selectedYear),
@@ -422,6 +447,8 @@ export default function ExpensesPage() {
                 loading={loading}
                 colorMap={colorMap}
                 budgets={monthBudgets}
+                guideCount={monthGuides.guided.size}
+                onKeepGuides={handleKeepGuides}
                 categoryOptions={categoryOptions}
                 category={activeCategory}
                 onCategoryChange={setCategory}
@@ -514,6 +541,7 @@ export default function ExpensesPage() {
         monthLabel={`${MONTHS[selectedMonth]} ${selectedMonthYear}`}
         categories={allCategories.expense}
         limits={monthLimits}
+        guides={monthGuides.limits}
         onSave={(category, amount) => saveBudget(category, selectedMonthPrefix, amount)}
       />
 

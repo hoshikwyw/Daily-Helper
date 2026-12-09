@@ -12,6 +12,8 @@ import { listRecurrences } from "@/lib/api/recurrences";
 import { upcomingRules } from "@/lib/recurrence";
 import { formatDayLabel, formatMonthName, monthPrefix, monthRange, todayISO } from "@/lib/date";
 import { budgetProgress, effectiveBudgets } from "@/lib/budgets";
+import { limitsWithGuides } from "@/lib/allocation";
+import { getTotals } from "@/lib/expenses";
 import { doneTodayCount, habitStatuses } from "@/lib/habits";
 import { useBudgets } from "@/hooks/use-budgets";
 import { useHabits } from "@/hooks/use-habits";
@@ -62,15 +64,15 @@ export default function TodayPage() {
   );
   const { from: monthFrom, to: monthTo } = useMemo(() => monthRange(now), [now]);
 
-  // This month's spending against its limits.
-  const monthBudgets = useMemo(
-    () =>
-      budgetProgress(
-        effectiveBudgets(budgets, monthPrefix(now.getFullYear(), now.getMonth())),
-        monthEntries
-      ),
-    [budgets, now, monthEntries]
-  );
+  // This month's spending against its limits: budgets the person set, and
+  // for the other built-in categories a guide share of the month's income,
+  // the same lines the Money page draws.
+  const monthIncome = useMemo(() => getTotals(monthEntries).income, [monthEntries]);
+  const monthBudgets = useMemo(() => {
+    const set = effectiveBudgets(budgets, monthPrefix(now.getFullYear(), now.getMonth()));
+    const { limits, guided } = limitsWithGuides(set, monthIncome);
+    return budgetProgress(limits, monthEntries, guided);
+  }, [budgets, now, monthEntries, monthIncome]);
 
   async function loadData() {
     const [taskRows, projectRows, entry, money, moneyRules] = await Promise.all([

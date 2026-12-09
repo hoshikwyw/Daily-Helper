@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Modal, ModalHeader, ModalBody, ModalFooter, Button } from "@kwyw/kayv-glass-ui";
 import { toast } from "@/lib/toast";
 import { FormLabel } from "@/components/ui/label";
+import { fmt } from "@/lib/expenses";
 
 type SetBudgetsModalProps = {
   open: boolean;
@@ -14,6 +15,8 @@ type SetBudgetsModalProps = {
   categories: { name: string; color: string }[];
   /** The limits in force for the month, keyed by category. */
   limits: Record<string, number>;
+  /** Limits with income guides filled in, for the placeholders of unset fields. */
+  guides?: Record<string, number>;
   /** Writes one limit; 0 clears it. Returns false on failure. */
   onSave: (category: string, amount: number) => Promise<boolean>;
 };
@@ -28,6 +31,7 @@ export function SetBudgetsModal({
   monthLabel,
   categories,
   limits,
+  guides = {},
   onSave,
 }: SetBudgetsModalProps) {
   // Drafts hold the text as typed; `limits` is the source until a field is edited.
@@ -89,8 +93,9 @@ export function SetBudgetsModal({
       <ModalHeader>Budgets for {monthLabel}</ModalHeader>
       <ModalBody>
         <p className="text-xs text-slate-400 mb-4">
-          Limits apply from {monthLabel} onward until you change them. Leave a field blank for
-          no limit.
+          Limits apply from {monthLabel} onward until you change them. A built-in category left
+          blank follows the guide share of the month&apos;s income (shown greyed); type a figure to
+          set your own, or leave a custom category blank for no limit.
         </p>
         <div className="space-y-3">
           {rows.map((category) => (
@@ -117,7 +122,11 @@ export function SetBudgetsModal({
                   inputMode="numeric"
                   min="0"
                   step="1"
-                  placeholder="No limit"
+                  placeholder={
+                    guides[category.name] && !limits[category.name]
+                      ? `guide ${fmt(guides[category.name])}`
+                      : "No limit"
+                  }
                   value={valueFor(category.name)}
                   onChange={(e) =>
                     setDrafts((prev) => ({ ...prev, [category.name]: e.target.value }))

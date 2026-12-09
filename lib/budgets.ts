@@ -46,6 +46,8 @@ export type BudgetProgress = {
   /** Spent as a share of the limit, 0-100 and beyond; not capped. */
   pct: number;
   status: BudgetStatus;
+  /** True when the limit is a share of the month's income, not a budget the person set. */
+  guide?: boolean;
 };
 
 /** Landing exactly on the limit is "near", not "over": nothing has been overspent yet. */
@@ -63,7 +65,9 @@ export function budgetStatus(spent: number, limit: number): BudgetStatus {
  */
 export function budgetProgress(
   limits: Record<string, number>,
-  entries: Expense[]
+  entries: Expense[],
+  /** Categories whose limit came from the income guide (see lib/allocation.ts). */
+  guided: ReadonlySet<string> = new Set()
 ): Record<string, BudgetProgress> {
   const spentBy: Record<string, number> = {};
   for (const entry of filterByKind(entries, "expense")) {
@@ -80,6 +84,7 @@ export function budgetProgress(
       left: limit - spent,
       pct: Math.round((spent / limit) * 100),
       status: budgetStatus(spent, limit),
+      ...(guided.has(category) ? { guide: true } : {}),
     };
   }
   return progress;

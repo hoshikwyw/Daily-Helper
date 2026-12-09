@@ -34,6 +34,10 @@ type MonthlyTabProps = {
   colorMap: ColorMap;
   /** This month's spending against its limits, keyed by category. */
   budgets: Record<string, BudgetProgress>;
+  /** How many of those limits are income guides rather than set budgets. */
+  guideCount: number;
+  /** Saves the guides as budgets for the month. */
+  onKeepGuides: () => void;
   /** Spending categories to offer as filters. */
   categoryOptions: { name: string; color: string }[];
   /** The category in focus, or null for everything. */
@@ -57,6 +61,8 @@ export function MonthlyTab({
   loading,
   colorMap,
   budgets,
+  guideCount,
+  onKeepGuides,
   categoryOptions,
   category,
   onCategoryChange,
@@ -65,6 +71,7 @@ export function MonthlyTab({
   onSetBudgets,
   onExport,
 }: MonthlyTabProps) {
+  const setCount = Object.values(budgets).filter((b) => !b.guide).length;
   const totals = getTotals(entries);
   const now = new Date();
   const isThisMonth =
@@ -128,17 +135,30 @@ export function MonthlyTab({
               <CardHeader
                 title="By category"
                 description={
-                  Object.keys(budgets).length > 0
-                    ? "Spending against this month's budgets."
-                    : "Set budgets to see how each category is tracking."
+                  guideCount > 0
+                    ? setCount > 0
+                      ? "Each category against your budget, or a guide share of this month's income where none is set."
+                      : "Each category against a guide share of this month's income. Set a budget to override any."
+                    : setCount > 0
+                      ? "Spending against this month's budgets."
+                      : "Record this month's income and each category gets a guide to stay under."
                 }
               />
               <CardContent>
+                {guideCount > 0 && (
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs text-slate-400">
+                    <span>Guides follow the income as it changes. Keep them as budgets to pin them.</span>
+                    <Button variant="ghost" size="sm" onClick={onKeepGuides}>
+                      Keep guides as budgets
+                    </Button>
+                  </div>
+                )}
                 <CategorySplit
                   entries={entries}
                   colorMap={colorMap}
                   period="this month"
                   budgets={budgets}
+                  income={totals.income}
                 />
               </CardContent>
             </Card>

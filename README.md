@@ -11,7 +11,7 @@ Runs as a web app and, via Capacitor, as native Android and iOS apps from the sa
 | Module | Description |
 |---|---|
 | **Today** | Daily overview — tasks due today, active projects, mood check-in, daily habits with streaks, journal snapshot, this month's money stats by category, the tightest budget, and upcoming recurring entries |
-| **Tasks** | Tasks ordered by due date and grouped under Overdue, Today, Tomorrow and later days, with priority levels, project links, repeating tasks, and a calendar of due dates that narrows the list to one day |
+| **Tasks** | Tasks ordered by due date and grouped under Overdue, Today, Tomorrow and later days, with priority levels, project links, repeating tasks, and a date field above the list that opens a calendar of due dates to show one day |
 | **Projects** | Track projects with status, tech stack, color labels, and linked tasks |
 | **Journal** | Daily journal entries with mood tracking, highlights, and a calendar that marks written days with the day's mood colour |
 | **Review** | One page per week — tasks finished against the week before, mood by day, habit dots and streaks, spending and earning with where it went, and the journal highlights, with a Monday nudge on Today |
@@ -111,6 +111,15 @@ and it stays), and a blank field switches it off. The Spent breakdown then shows
 spending against the limit — green under 80%, amber up to 100%, rose over — and
 the Today page leads with the tightest budget. The maths lives in
 `lib/budgets.ts` and is covered by tests.
+
+**Guides from income.** As soon as a month has income, every built-in category
+without a budget of its own gets a guide: a share of that income (Housing 30%,
+Food & Drink 15%, Transport and Utilities 10% each, Savings 10%, Shopping 8%,
+Entertainment, Health and Education 5% each, Other 2%, adding up to the whole).
+The Spent side is measured against income too: its headline says what share of
+what came in has gone out, and each category's percent is its share of income.
+Guides follow the income as it changes; **Keep guides as budgets** pins them as
+real budgets for the month onward. The shares live in `lib/allocation.ts`, with tests.
 
 Existing projects need `supabase/migrations/003_budgets.sql` applied once.
 
